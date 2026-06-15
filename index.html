@@ -565,6 +565,8 @@ async function atualizarFiltrosSecundarios() {
 
 // ============================================================
 // CARREGAR DADOS
+// Carrega os JSONs agregados gerais + o arquivo por_orgao que contém
+// KPI/mensal/funcoes/natureza corretos para cada órgão individualmente.
 // ============================================================
 async function carregarDados(slug) {
   var r = await Promise.all([
@@ -574,14 +576,45 @@ async function carregarDados(slug) {
     fetchJSON(DATA_BASE + '/' + slug + '_empenhos.json'),
     fetchJSON(DATA_BASE + '/' + slug + '_natureza.json'),
     fetchJSON(DATA_BASE + '/comparativo.json'),
+    fetchJSON(DATA_BASE + '/' + slug + '_por_orgao.json'),
   ]);
-  return { kpis:r[0], mensal:r[1], funcoes:r[2], empenhos:r[3], natureza:r[4], comparativo:r[5] };
+  return {
+    kpis:r[0], mensal:r[1], funcoes:r[2],
+    empenhos:r[3], natureza:r[4], comparativo:r[5],
+    porOrgao:r[6]
+  };
 }
 
 // ============================================================
-// FILTRAR LINHAS DE EMPENHO pelo órgão selecionado
-// Aplicado ANTES de qualquer outro filtro — é o filtro primário de escopo
+// HELPERS — dados do órgão selecionado
 // ============================================================
+
+// Retorna os dados agregados do órgão selecionado para um ano específico.
+// Estrutura: { kpi, mensal, funcoes, natureza }
+// Retorna null se não há filtro de órgão ou dados indisponíveis.
+function dadosOrgaoAno(ano) {
+  var orgao = estado.orgaoFiltro;
+  if (!orgao || orgao === 'todos') return null;
+  var po = estado.dados.porOrgao;
+  if (!po || !po.dados || !po.dados[orgao]) return null;
+  return po.dados[orgao][String(ano)] || po.dados[orgao][ano] || null;
+}
+
+// Carrega o arquivo de empenhos individuais do órgão selecionado sob demanda.
+// Usa fetchJSON (com cache) — não re-baixa se já foi carregado antes.
+async function carregarEmpenhosPorOrgao() {
+  var orgao = estado.orgaoFiltro;
+  if (!orgao || orgao === 'todos') return null;
+  var po = estado.dados.porOrgao;
+  if (!po || !po.orgaos_idx) return null;
+  var idx = po.orgaos_idx[orgao];
+  if (idx === undefined || idx === null) return null;
+  var url = DATA_BASE + '/' + estado.municipio + '_empenhos_' + idx + '.json';
+  return await fetchJSON(url);
+}
+
+// Filtro de órgão na tabela — usado apenas como fallback quando o arquivo
+// por órgão não está disponível ainda (ex: step6 não foi rerodado).
 function filtrarPorOrgao(linhas) {
   if (!estado.orgaoFiltro || estado.orgaoFiltro === 'todos') return linhas;
   return linhas.filter(function(l) { return l.orgao === estado.orgaoFiltro; });
@@ -677,15 +710,25 @@ function ajuda(txt) {
 
 // ============================================================
 // KPI CARDS
+// Com filtro de órgão: lê de porOrgao[orgao][ano].kpi — valor exato do órgão.
+// Sem filtro: lê do kpis geral (município inteiro) — comportamento anterior.
 // ============================================================
 function renderKPIs(kpis, exercicio, anosRender) {
   var grid = document.getElementById('kpi-grid');
   if (!kpis) { grid.innerHTML = vazio('Dados não disponíveis'); return; }
   var anoAtual = new Date().getFullYear();
   var anosShow = exercicio === 'todos' ? anosRender : [parseInt(exercicio)];
+  var temOrgao = estado.orgaoFiltro && estado.orgaoFiltro !== 'todos';
 
   grid.innerHTML = anosShow.map(function(ano) {
-    var d = kpis.anos && (kpis.anos[ano] || kpis.anos[String(ano)]);
+    // Fonte dos dados: por_orgao se filtro ativo, kpis geral caso contrário
+    var d;
+    if (temOrgao) {
+      var dao = dadosOrgaoAno(ano);
+      d = dao ? dao.kpi : null;
+    } else {
+      d = kpis.anos && (kpis.anos[ano] || kpis.anos[String(ano)]);
+    }
     var isAtual = ano === anoAtual;
     if (!d) return '<div class="kpi-card kpi-vazio"><div class="kpi-ano">' + ano + '</div><div class="kpi-valor">Sem dados</div></div>';
 
@@ -712,7 +755,8 @@ function renderKPIs(kpis, exercicio, anosRender) {
 
 // ============================================================
 // GRÁFICOS MENSAIS
-// Filtro de órgão: proporcional — filtra empenhos, recalcula meses
+// Com filtro de órgão: lê de porOrgao[orgao][ano].mensal — série exata do órgão.
+// Sem filtro: lê do mensal geral (município inteiro).
 // ============================================================
 function renderGraficos(mensal, exercicio, anosRender) {
   var grid = document.getElementById('graficos-grid');
@@ -720,10 +764,7 @@ function renderGraficos(mensal, exercicio, anosRender) {
   var anos = exercicio === 'todos' ? anosRender.slice(0,6) : [parseInt(exercicio)];
   var isSingle = anos.length === 1;
   grid.className = 'graficos-grid' + (isSingle ? ' single' : '');
-
-  // Quando há filtro de órgão, recalcular mensais a partir dos empenhos filtrados
-  var maisEmpenhos = estado.dados.empenhos;
-  var temFiltroOrgao = estado.orgaoFiltro && estado.orgaoFiltro !== 'todos';
+  var temOrgao = estado.orgaoFiltro && estado.orgaoFiltro !== 'todos';
 
   grid.innerHTML = anos.map(function(ano) {
     return '<div class="grafico-card">' +
@@ -736,20 +777,17 @@ function renderGraficos(mensal, exercicio, anosRender) {
   anos.forEach(function(ano) {
     var emp=[], liq=[], pago=[];
 
-    if (temFiltroOrgao && maisEmpenhos) {
-      // Recalcular mensais filtrando por órgão
-      var linhasAno = (maisEmpenhos.anos && (maisEmpenhos.anos[ano] || maisEmpenhos.anos[String(ano)])) || [];
-      var filtradas = linhasAno.filter(function(e) { return e.orgao === estado.orgaoFiltro; });
-      var meses = {};
-      for (var i=1; i<=12; i++) meses[i] = {e:0, l:0, p:0};
-      filtradas.forEach(function(e) {
-        var dt = e.dt_empenho || '';
-        var mm = String(dt).match(/^(\d{4})-(\d{2})/);
-        if (mm) { var mes=parseInt(mm[2]); if(mes>=1&&mes<=12){ meses[mes].e+=e.empenhado||0; meses[mes].l+=e.liquidado||0; meses[mes].p+=e.pago||0; } }
-      });
-      emp  = MESES.map(function(_,i){ return meses[i+1].e; });
-      liq  = MESES.map(function(_,i){ return meses[i+1].l; });
-      pago = MESES.map(function(_,i){ return meses[i+1].p; });
+    if (temOrgao) {
+      // Fonte exata: série mensal do órgão pré-calculada no step6
+      var dao = dadosOrgaoAno(ano);
+      if (!dao || !dao.mensal) {
+        emp = liq = pago = MESES.map(function(){ return 0; });
+      } else {
+        var d = dao.mensal;
+        emp  = MESES.map(function(_,i){ return (d[i+1]?d[i+1].empenhado:0)||0; });
+        liq  = MESES.map(function(_,i){ return (d[i+1]?d[i+1].liquidado:0)||0; });
+        pago = MESES.map(function(_,i){ return (d[i+1]?d[i+1].pago:0)||0; });
+      }
     } else {
       var d = mensal.anos && (mensal.anos[ano] || mensal.anos[String(ano)]);
       if (!d) return;
@@ -802,27 +840,31 @@ function renderBreakdown() {
 
 // ============================================================
 // BREAKDOWN — helper de totais com filtro de órgão
+// Com filtro: usa funcoes/natureza pré-calculados do por_orgao.json (exatos).
+// Sem filtro: usa os JSONs gerais do município.
 // ============================================================
 function coletarBreakdownItens(dados_campo, campo_chave, tipo) {
   var exercicio = estado.exercicio;
   var anos = exercicio === 'todos' ? ANOS_PADRAO : [parseInt(exercicio)];
   var mapa = {};
-  var temFiltroOrgao = estado.orgaoFiltro && estado.orgaoFiltro !== 'todos';
+  var temOrgao = estado.orgaoFiltro && estado.orgaoFiltro !== 'todos';
 
-  if (temFiltroOrgao) {
-    // Recalcular a partir dos empenhos filtrados por órgão
-    var emps = estado.dados.empenhos;
+  if (temOrgao) {
+    // Fonte exata: listas de funcoes/natureza pré-calculadas por órgão no step6
     anos.forEach(function(ano) {
-      var arr = (emps && emps.anos && (emps.anos[ano] || emps.anos[String(ano)])) || [];
-      arr.filter(function(e) { return e.orgao === estado.orgaoFiltro; }).forEach(function(e) {
-        var chave = (tipo === 'funcao' ? e.funcao : e.natureza) || 'Não classificado';
+      var dao = dadosOrgaoAno(ano);
+      if (!dao) return;
+      var arr = tipo === 'funcao' ? (dao.funcoes || []) : (dao.natureza || []);
+      arr.forEach(function(f) {
+        var chave = (tipo === 'funcao' ? f.funcao : f.natureza) || 'Não classificado';
         if (!mapa[chave]) mapa[chave] = {empenhado:0,liquidado:0,pago:0};
-        mapa[chave].empenhado += e.empenhado || 0;
-        mapa[chave].liquidado += e.liquidado || 0;
-        mapa[chave].pago      += e.pago      || 0;
+        mapa[chave].empenhado += f.empenhado || 0;
+        mapa[chave].liquidado += f.liquidado || 0;
+        mapa[chave].pago      += f.pago      || 0;
       });
     });
   } else {
+    // Fonte geral: JSONs de funcoes/natureza do município inteiro
     anos.forEach(function(ano) {
       var arr = (dados_campo && dados_campo.anos && (dados_campo.anos[ano] || dados_campo.anos[String(ano)])) || [];
       arr.forEach(function(f) {
@@ -962,17 +1004,18 @@ function ordenarPor(col) {
 
 // ============================================================
 // CAMADA 4 — TABELA DE EMPENHOS
-// Liquidado/Pago/Status/Histórico/Elemento/Natureza: colapsados,
-// visíveis ao clicar na linha (row toggle)
+// Com filtro de órgão: carrega arquivo específico do órgão (todos os empenhos).
+// Sem filtro: usa arquivo geral (top 500 do município).
+// Liquidado/Pago/Status/Histórico/Elemento/Natureza: colapsados via click.
 // ============================================================
-function renderEmpenhos() {
+async function renderEmpenhos() {
   var wrap       = document.getElementById('tabela-wrap');
   var filtroWrap = document.getElementById('filtro-ativo-wrap');
-  var empenhos   = estado.dados.empenhos;
   var exercicio  = estado.exercicio;
   var filtroChave= estado.funcaoFiltro;
   var filtroTipo = estado.filtroTipo;
   var busca      = (estado.buscaTexto || '').toLowerCase().trim();
+  var temOrgao   = estado.orgaoFiltro && estado.orgaoFiltro !== 'todos';
 
   if (!wrap) return;
 
@@ -984,6 +1027,17 @@ function renderEmpenhos() {
     filtroWrap.innerHTML = '';
   }
 
+  // Selecionar a fonte de empenhos correta
+  var empenhos;
+  if (temOrgao) {
+    // Mostrar loading enquanto busca o arquivo do órgão (pode ser a 1ª vez)
+    wrap.innerHTML = '<div class="loading"><div class="spinner"></div> Carregando empenhos do órgão…</div>';
+    var dadosOrgao = await carregarEmpenhosPorOrgao();
+    empenhos = dadosOrgao || estado.dados.empenhos;
+  } else {
+    empenhos = estado.dados.empenhos;
+  }
+
   if (!empenhos) { wrap.innerHTML = vazio('Dados não disponíveis'); return; }
 
   var anos = exercicio === 'todos' ? ANOS_PADRAO : [parseInt(exercicio)];
@@ -993,7 +1047,8 @@ function renderEmpenhos() {
     arr.forEach(function(e) { linhas.push(Object.assign({}, e, {ano:ano})); });
   });
 
-  // 1. Filtro de órgão (primário)
+  // 1. Filtro de órgão — no-op quando usando arquivo por órgão (já filtrado),
+  //    fallback útil quando usando arquivo geral sem arquivo específico disponível
   linhas = filtrarPorOrgao(linhas);
 
   // 2. Filtro de secretaria / natureza
