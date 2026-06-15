@@ -6,9 +6,6 @@
 <title>Painel de Gastos Municipais — TCE-SP</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-/* ============================================================
-   TOKENS — Paleta institucional Estado de SP / TCE-SP
-   ============================================================ */
 :root {
   --azul:        #003D7C;
   --azul-medio:  #0057A8;
@@ -33,9 +30,7 @@
   --radius: 8px;
   --sombra: 0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.05);
 }
-
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
 body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   background: var(--cinza-fundo);
@@ -45,201 +40,88 @@ body {
   min-height: 100vh;
 }
 
-/* ============================================================
-   HEADER
-   ============================================================ */
+/* HEADER */
 header {
-  background: var(--azul);
-  color: var(--branco);
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  height: 56px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
+  background: var(--azul); color: var(--branco);
+  padding: 0 24px; display: flex; align-items: center; gap: 24px;
+  height: 56px; position: sticky; top: 0; z-index: 100;
   box-shadow: 0 2px 8px rgba(0,0,0,.2);
 }
 .header-marca { display: flex; align-items: center; gap: 10px; }
 .header-brasao {
-  width: 32px; height: 32px;
-  background: var(--dourado);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 16px; flex-shrink: 0;
+  width: 32px; height: 32px; background: var(--dourado); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
 }
-.header-titulo  { font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+.header-titulo    { font-size: 15px; font-weight: 600; letter-spacing: .01em; }
 .header-subtitulo { font-size: 11px; opacity: .7; margin-top: 1px; }
 .header-sep { flex: 1; }
 .header-atualizado { font-size: 11px; opacity: .6; text-align: right; }
 
-/* ============================================================
-   CONTROLES
-   ============================================================ */
+/* CONTROLES */
 .controles {
-  background: var(--branco);
-  border-bottom: 1px solid var(--borda);
-  padding: 12px 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  background: var(--branco); border-bottom: 1px solid var(--borda);
+  padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
 }
 .controles label {
-  font-size: 12px; font-weight: 600;
-  color: var(--cinza-medio);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-size: 12px; font-weight: 600; color: var(--cinza-medio);
+  text-transform: uppercase; letter-spacing: .06em;
 }
 .controles select {
-  height: 36px;
-  padding: 0 32px 0 12px;
-  border: 1.5px solid var(--borda);
-  border-radius: var(--radius);
-  background: var(--branco);
-  color: var(--cinza-escuro);
-  font-size: 14px;
-  font-family: inherit;
-  cursor: pointer;
-  appearance: none;
+  height: 36px; padding: 0 32px 0 12px;
+  border: 1.5px solid var(--borda); border-radius: var(--radius);
+  background: var(--branco); color: var(--cinza-escuro);
+  font-size: 14px; font-family: inherit; cursor: pointer; appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7A8D' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
+  background-repeat: no-repeat; background-position: right 10px center;
   transition: border-color .15s;
 }
 .controles select:focus {
-  outline: none;
-  border-color: var(--azul-medio);
+  outline: none; border-color: var(--azul-medio);
   box-shadow: 0 0 0 3px rgba(0,87,168,.12);
 }
-.legenda-ciclo {
-  margin-left: auto;
-  display: flex; align-items: center; gap: 16px;
-}
+.legenda-ciclo { margin-left: auto; display: flex; align-items: center; gap: 16px; }
 .legenda-item  { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--cinza-medio); }
 .legenda-dot   { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-/* ============================================================
-   TOOLTIPS DE AJUDA (?) — novo
-   ============================================================ */
+/* TOOLTIPS DE AJUDA */
 .ajuda-wrap { position: relative; display: inline-flex; align-items: center; }
 .ajuda-btn {
-  width: 16px; height: 16px;
-  background: var(--cinza-claro);
-  border-radius: 50%;
-  border: none;
-  cursor: help;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--cinza-medio);
-  display: inline-flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  transition: background .15s;
+  width: 16px; height: 16px; background: var(--cinza-claro); border-radius: 50%;
+  border: none; cursor: help; font-size: 10px; font-weight: 700; color: var(--cinza-medio);
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .ajuda-btn:hover { background: var(--azul-claro); color: var(--azul-medio); }
 .ajuda-popup {
-  display: none;
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 260px;
-  background: var(--cinza-escuro);
-  color: var(--branco);
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  font-size: 12px;
-  line-height: 1.5;
-  z-index: 200;
-  box-shadow: 0 4px 16px rgba(0,0,0,.2);
-  pointer-events: none;
+  display: none; position: absolute; top: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%); width: 260px;
+  background: var(--cinza-escuro); color: var(--branco);
+  border-radius: var(--radius); padding: 10px 14px; font-size: 12px; line-height: 1.5;
+  z-index: 200; box-shadow: 0 4px 16px rgba(0,0,0,.2); pointer-events: none;
 }
 .ajuda-popup::before {
-  content: '';
-  position: absolute;
-  bottom: 100%; left: 50%;
-  transform: translateX(-50%);
-  border: 5px solid transparent;
-  border-bottom-color: var(--cinza-escuro);
+  content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+  border: 5px solid transparent; border-bottom-color: var(--cinza-escuro);
 }
 .ajuda-wrap:hover .ajuda-popup { display: block; }
 
-/* ============================================================
-   MAPA SVG — novo
-   ============================================================ */
-.mapa-container {
-  background: var(--branco);
-  border: 1px solid var(--borda);
-  border-radius: var(--radius);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-.mapa-titulo { font-size: 11px; font-weight: 700; color: var(--cinza-medio); text-transform: uppercase; letter-spacing: .08em; }
-.mapa-svg { width: 100%; max-width: 340px; }
-.mapa-ponto {
-  cursor: pointer;
-  transition: all .15s;
-}
-.mapa-ponto circle {
-  fill: var(--azul-claro);
-  stroke: var(--azul-medio);
-  stroke-width: 1.5;
-  transition: all .15s;
-}
-.mapa-ponto:hover circle, .mapa-ponto.ativo circle {
-  fill: var(--azul);
-  stroke: var(--azul);
-  r: 9;
-}
-.mapa-ponto text {
-  font-size: 10px;
-  fill: var(--azul);
-  font-weight: 600;
-  pointer-events: none;
-  transition: fill .15s;
-}
-.mapa-ponto:hover text, .mapa-ponto.ativo text { fill: var(--branco); }
-
-/* ============================================================
-   MAIN
-   ============================================================ */
+/* MAIN */
 main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 24px;
+  max-width: 1280px; margin: 0 auto; padding: 24px;
   display: flex; flex-direction: column; gap: 32px;
 }
 .secao-titulo {
-  font-size: 11px; font-weight: 700;
-  letter-spacing: .08em; text-transform: uppercase;
-  color: var(--cinza-medio);
-  margin-bottom: 12px;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--cinza-medio); margin-bottom: 12px;
   display: flex; align-items: center; gap: 8px;
 }
-.secao-titulo::after {
-  content: ''; flex: 1; height: 1px; background: var(--cinza-claro);
-}
+.secao-titulo::after { content: ''; flex: 1; height: 1px; background: var(--cinza-claro); }
 
-/* ============================================================
-   KPI CARDS
-   ============================================================ */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-}
+/* KPI CARDS */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .kpi-card {
-  background: var(--branco);
-  border: 1px solid var(--borda);
-  border-radius: var(--radius);
-  padding: 16px;
-  position: relative;
-  transition: box-shadow .15s, transform .15s;
-  cursor: default;
+  background: var(--branco); border: 1px solid var(--borda);
+  border-radius: var(--radius); padding: 16px; position: relative;
+  transition: box-shadow .15s, transform .15s; cursor: default;
 }
 .kpi-card:hover { box-shadow: var(--sombra); transform: translateY(-1px); }
 .kpi-card.ano-atual { border-color: var(--dourado); background: var(--dourado-bg); }
@@ -252,14 +134,9 @@ main {
 .kpi-variacao.neg { color: var(--verde); }
 .kpi-variacao.neu { color: var(--cinza-medio); }
 .kpi-tooltip {
-  display: none;
-  position: absolute;
-  top: calc(100% + 6px); left: 0; right: 0;
-  background: var(--cinza-escuro);
-  color: var(--branco);
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  z-index: 50;
+  display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  background: var(--cinza-escuro); color: var(--branco);
+  border-radius: var(--radius); padding: 10px 14px; z-index: 50;
   box-shadow: 0 4px 16px rgba(0,0,0,.2);
 }
 .kpi-card:hover .kpi-tooltip { display: block; }
@@ -270,82 +147,42 @@ main {
 .pct-liq  { background: rgba(200,150,12,.25); color: #C8960C; }
 .pct-pago { background: rgba(27,107,58,.25);  color: #1B6B3A; }
 
-/* ============================================================
-   GRÁFICOS MENSAIS — grid de 6
-   ============================================================ */
-.graficos-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
+/* GRÁFICOS MENSAIS */
+.graficos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .graficos-grid.single { grid-template-columns: 1fr; }
 .graficos-grid.single .grafico-container { height: 220px; }
-.grafico-card {
-  background: var(--branco);
-  border: 1px solid var(--borda);
-  border-radius: var(--radius);
-  padding: 16px;
-}
+.grafico-card { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--radius); padding: 16px; }
 .grafico-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
 .grafico-ano    { font-size: 18px; font-weight: 700; color: var(--azul); }
 .grafico-total-label { font-size: 11px; color: var(--cinza-medio); margin-right: 4px; }
 .grafico-total-valor { font-size: 13px; font-weight: 600; color: var(--cinza-escuro); }
 .grafico-container   { height: 140px; position: relative; }
 
-/* ============================================================
-   TOGGLE SECRETARIAS / NATUREZA / COMPARATIVO
-   ============================================================ */
+/* TOGGLE */
 .toggle-wrap {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  border: 1.5px solid var(--borda);
-  border-radius: var(--radius);
-  overflow: hidden;
-  flex-shrink: 0;
+  display: flex; align-items: center; gap: 0;
+  border: 1.5px solid var(--borda); border-radius: var(--radius); overflow: hidden; flex-shrink: 0;
 }
 .toggle-btn {
-  padding: 5px 14px;
-  font-size: 12px; font-weight: 600;
-  color: var(--cinza-medio);
-  background: var(--branco);
-  border: none; cursor: pointer;
-  transition: background .15s, color .15s;
-  letter-spacing: .03em;
+  padding: 5px 14px; font-size: 12px; font-weight: 600; color: var(--cinza-medio);
+  background: var(--branco); border: none; cursor: pointer; transition: background .15s, color .15s; letter-spacing: .03em;
 }
 .toggle-btn + .toggle-btn { border-left: 1.5px solid var(--borda); }
-.toggle-btn.ativo {
-  background: var(--azul);
-  color: var(--branco);
-}
-.secao-topo {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+.toggle-btn.ativo { background: var(--azul); color: var(--branco); }
+.secao-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
 .secao-topo .secao-titulo { margin-bottom: 0; flex: 1; }
 
-/* ============================================================
-   LISTA DE SECRETARIAS / NATUREZA
-   ============================================================ */
+/* LISTA BREAKDOWN */
 .funcoes-lista { display: flex; flex-direction: column; gap: 8px; }
 .funcao-item {
-  background: var(--branco);
-  border: 1px solid var(--borda);
-  border-radius: var(--radius);
-  padding: 12px 16px;
-  cursor: pointer;
-  transition: border-color .15s, box-shadow .15s;
+  background: var(--branco); border: 1px solid var(--borda); border-radius: var(--radius);
+  padding: 12px 16px; cursor: pointer; transition: border-color .15s, box-shadow .15s;
 }
 .funcao-item:hover  { border-color: var(--azul-medio); box-shadow: 0 0 0 3px rgba(0,87,168,.08); }
 .funcao-item.ativo  { border-color: var(--azul); background: var(--azul-claro); }
 .funcao-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .funcao-nome { font-size: 13px; font-weight: 600; color: var(--cinza-escuro); }
-.funcao-pct-orcamento {
-  font-size: 10px; color: var(--cinza-medio);
-  font-weight: 400; margin-left: 4px;
-}
+.funcao-pct-orcamento { font-size: 10px; color: var(--cinza-medio); font-weight: 400; margin-left: 4px; }
 .funcao-valores { display: flex; gap: 24px; }
 .funcao-valor-item { text-align: right; }
 .funcao-valor-label { font-size: 10px; color: var(--cinza-medio); text-transform: uppercase; letter-spacing: .05em; }
@@ -353,139 +190,112 @@ main {
 .v-emp  { color: var(--azul); }
 .v-liq  { color: var(--dourado); }
 .v-pago { color: var(--verde); }
-.funcao-barra-wrap {
-  margin-top: 8px; height: 4px;
-  background: var(--cinza-claro); border-radius: 2px;
-  position: relative; overflow: hidden;
-}
+.funcao-barra-wrap { margin-top: 8px; height: 4px; background: var(--cinza-claro); border-radius: 2px; position: relative; overflow: hidden; }
 .funcao-barra-liq  { position: absolute; left:0; top:0; height:100%; background: var(--dourado); border-radius:2px; opacity:.6; }
 .funcao-barra-pago { position: absolute; left:0; top:0; height:100%; background: var(--verde); border-radius:2px; }
 
-/* ============================================================
-   COMPARATIVO — novo
-   ============================================================ */
-.comparativo-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+/* COMPARATIVO */
+.comparativo-grid { display: flex; flex-direction: column; gap: 6px; }
 .comparativo-item {
-  background: var(--branco);
-  border: 1px solid var(--borda);
-  border-radius: var(--radius);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  transition: border-color .15s, box-shadow .15s;
+  background: var(--branco); border: 1px solid var(--borda); border-radius: var(--radius);
+  padding: 10px 16px; display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: border-color .15s, box-shadow .15s;
 }
 .comparativo-item:hover { border-color: var(--azul-medio); }
 .comparativo-item.ativo-mun { border-color: var(--azul); background: var(--azul-claro); }
-.comparativo-rank {
-  font-size: 18px; font-weight: 700;
-  color: var(--cinza-claro);
-  width: 28px; text-align: center; flex-shrink: 0;
-}
+.comparativo-rank { font-size: 18px; font-weight: 700; color: var(--cinza-claro); width: 28px; text-align: center; flex-shrink: 0; }
 .comparativo-rank.top1 { color: var(--dourado); }
 .comparativo-rank.top2 { color: var(--cinza-medio); }
 .comparativo-rank.top3 { color: #cd7f32; }
-.comparativo-nome {
-  font-size: 13px; font-weight: 600;
-  color: var(--cinza-escuro);
-  min-width: 130px; flex-shrink: 0;
-}
-.comparativo-barra-wrap {
-  flex: 1; height: 6px;
-  background: var(--cinza-claro); border-radius: 3px;
-  position: relative;
-}
+.comparativo-nome { font-size: 13px; font-weight: 600; color: var(--cinza-escuro); min-width: 130px; flex-shrink: 0; }
+.comparativo-barra-wrap { flex: 1; height: 6px; background: var(--cinza-claro); border-radius: 3px; position: relative; }
 .comparativo-barra-emp  { position: absolute; left:0; top:0; height:100%; background: var(--azul-medio); border-radius:3px; opacity:.3; }
 .comparativo-barra-pago { position: absolute; left:0; top:0; height:100%; background: var(--azul); border-radius:3px; }
-.comparativo-valores {
-  display: flex; gap: 20px; flex-shrink: 0;
-  min-width: 200px; justify-content: flex-end;
-}
+.comparativo-valores { display: flex; gap: 20px; flex-shrink: 0; min-width: 200px; justify-content: flex-end; }
 .comparativo-valor-item { text-align: right; }
 .comparativo-valor-label { font-size: 10px; color: var(--cinza-medio); text-transform: uppercase; letter-spacing: .04em; }
 .comparativo-valor-num   { font-size: 12px; font-weight: 600; }
 
-/* ============================================================
-   BUSCA E TABELA DE EMPENHOS
-   ============================================================ */
+/* TABELA */
 .empenhos-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
-.tabela-wrap     { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--radius); overflow: hidden; }
+.empenhos-barra-info {
+  display: flex; align-items: center; gap: 16px;
+  padding: 8px 16px; background: var(--cinza-fundo);
+  border-bottom: 1px solid var(--cinza-claro);
+  font-size: 12px; color: var(--cinza-medio);
+}
+.empenhos-barra-info strong { color: var(--cinza-escuro); }
+.tabela-wrap { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--radius); overflow: hidden; }
 
-/* Campo de busca — novo */
+/* Busca */
 .busca-wrap {
   display: flex; align-items: center; gap: 8px;
-  background: var(--cinza-fundo);
-  border: 1.5px solid var(--borda);
-  border-radius: var(--radius);
-  padding: 0 12px;
-  height: 34px;
-  transition: border-color .15s;
+  background: var(--cinza-fundo); border: 1.5px solid var(--borda);
+  border-radius: var(--radius); padding: 0 12px; height: 34px; transition: border-color .15s;
 }
-.busca-wrap:focus-within {
-  border-color: var(--azul-medio);
-  box-shadow: 0 0 0 3px rgba(0,87,168,.12);
-  background: var(--branco);
-}
-.busca-icon { font-size: 13px; opacity: .5; }
-.busca-input {
-  border: none; background: transparent;
-  font-size: 13px; color: var(--cinza-escuro);
-  font-family: inherit;
-  outline: none;
-  width: 200px;
-}
+.busca-wrap:focus-within { border-color: var(--azul-medio); box-shadow: 0 0 0 3px rgba(0,87,168,.12); background: var(--branco); }
+.busca-icon  { font-size: 13px; opacity: .5; }
+.busca-input { border: none; background: transparent; font-size: 13px; color: var(--cinza-escuro); font-family: inherit; outline: none; width: 200px; }
 .busca-input::placeholder { color: var(--cinza-medio); }
+.busca-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 18px; padding: 0 6px;
+  background: var(--azul); color: var(--branco);
+  border-radius: 9px; font-size: 10px; font-weight: 700;
+}
 
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 thead th {
-  background: var(--cinza-fundo);
-  padding: 10px 12px;
-  text-align: left;
-  font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .05em;
-  color: var(--cinza-medio);
-  border-bottom: 1px solid var(--borda);
-  white-space: nowrap;
+  background: var(--cinza-fundo); padding: 10px 12px; text-align: left;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--cinza-medio); border-bottom: 1px solid var(--borda); white-space: nowrap;
 }
+/* Colunas ordenáveis */
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: var(--azul-medio); }
+th.sort-asc::after  { content: ' ▲'; font-size: 9px; }
+th.sort-desc::after { content: ' ▼'; font-size: 9px; }
 th.num, td.num { text-align: right; }
 tbody tr { border-bottom: 1px solid var(--cinza-claro); }
 tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: var(--azul-claro); }
+tbody tr.linha-principal:hover { background: var(--azul-claro); cursor: pointer; }
 tbody tr.linha-expandida { background: var(--cinza-fundo); }
-tbody td { padding: 9px 12px; vertical-align: top; }
-.td-descricao { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.td-historico {
-  font-size: 12px; color: var(--cinza-medio);
-  padding: 4px 12px 10px 12px;
-  line-height: 1.4;
-  border-bottom: 1px solid var(--cinza-claro);
-  display: none;
+tbody td { padding: 9px 12px; vertical-align: middle; }
+
+/* Colunas colapsáveis — visíveis só via JS após clicar */
+.td-ciclo { white-space: nowrap; }
+.col-colapsavel { display: none; }  /* ocultas por padrão — toggle via JS na linha */
+
+/* Linha de detalhe expandida */
+.td-detalhe {
+  font-size: 12px; color: var(--cinza-medio); padding: 6px 12px 10px 12px;
+  line-height: 1.5; border-bottom: 1px solid var(--cinza-claro);
 }
-.td-historico.visivel { display: table-cell; }
+.td-detalhe-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 24px;
+  margin-top: 4px;
+}
+.td-detalhe-item { display: flex; flex-direction: column; }
+.td-detalhe-label { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--cinza-medio); margin-bottom: 1px; }
+.td-detalhe-valor { font-size: 12px; color: var(--cinza-escuro); }
+
+/* Células de valor */
 .emp-val  { color: var(--azul);    font-weight: 600; }
 .liq-val  { color: var(--dourado); font-weight: 600; }
 .pago-val { color: var(--verde);   font-weight: 600; }
-.badge-status {
-  display: inline-block; padding: 2px 8px;
-  border-radius: 10px; font-size: 11px; font-weight: 600;
-}
-.s-quitado   { background: var(--verde-bg);    color: var(--verde); }
-.s-liquidado { background: var(--dourado-bg);  color: var(--dourado); }
-.s-empenhado { background: var(--azul-claro);  color: var(--azul-medio); }
-.s-em_aberto { background: var(--laranja-bg);  color: var(--laranja); }
-
-/* Badge de prazo vencido — novo */
+.badge-status { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.s-quitado   { background: var(--verde-bg);   color: var(--verde); }
+.s-liquidado { background: var(--dourado-bg); color: var(--dourado); }
+.s-empenhado { background: var(--azul-claro); color: var(--azul-medio); }
+.s-em_aberto { background: var(--laranja-bg); color: var(--laranja); }
 .badge-prazo {
-  display: inline-block; padding: 1px 6px;
-  border-radius: 10px; font-size: 10px; font-weight: 600;
-  margin-left: 4px;
+  display: inline-block; padding: 1px 6px; border-radius: 10px;
+  font-size: 10px; font-weight: 600; margin-left: 4px;
   background: var(--vermelho-bg); color: var(--vermelho);
 }
+/* Chevron de expansão */
+.chevron { font-size: 10px; color: var(--cinza-medio); margin-left: 4px; display: inline-block; transition: transform .15s; }
+.linha-principal.aberto .chevron { transform: rotate(180deg); }
 
 .empenhos-filtro-ativo {
   display: flex; align-items: center; gap: 8px;
@@ -494,39 +304,40 @@ tbody td { padding: 9px 12px; vertical-align: top; }
   font-size: 12px; font-weight: 600; color: var(--azul);
 }
 .empenhos-filtro-ativo button {
-  background: none; border: none; cursor: pointer;
-  color: var(--azul); font-size: 14px; line-height: 1;
-  padding: 0; margin-left: 2px;
+  background: none; border: none; cursor: pointer; color: var(--azul);
+  font-size: 14px; line-height: 1; padding: 0; margin-left: 2px;
 }
 
-/* ============================================================
-   LOADING / VAZIO
-   ============================================================ */
-.loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 48px; color: var(--cinza-medio); }
-.spinner {
-  width: 20px; height: 20px;
-  border: 2px solid var(--cinza-claro);
-  border-top-color: var(--azul-medio);
-  border-radius: 50%;
-  animation: spin .7s linear infinite;
+/* Natureza — chip colorido */
+.chip-natureza {
+  display: inline-block; padding: 1px 7px;
+  border-radius: 10px; font-size: 11px; font-weight: 600;
+  background: var(--cinza-claro); color: var(--cinza-escuro);
+  white-space: nowrap;
 }
+.chip-PESSOAL    { background: #EEF2FF; color: #3730A3; }
+.chip-CUSTEIO    { background: #ECFDF5; color: #065F46; }
+.chip-CAPITAL    { background: #FFF7ED; color: #9A3412; }
+.chip-JUROS      { background: #FEF9C3; color: #713F12; }
+.chip-DIVIDA     { background: #FDF2F8; color: #831843; }
+
+/* LOADING / VAZIO */
+.loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 48px; color: var(--cinza-medio); }
+.spinner { width: 20px; height: 20px; border: 2px solid var(--cinza-claro); border-top-color: var(--azul-medio); border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .estado-vazio { text-align: center; padding: 40px; color: var(--cinza-medio); }
 .estado-vazio .icone { font-size: 32px; margin-bottom: 8px; }
 
-/* ============================================================
-   RESPONSIVO
-   ============================================================ */
-@media (max-width: 1024px) {
-  .graficos-grid { grid-template-columns: repeat(2, 1fr); }
-}
+/* RESPONSIVO */
+@media (max-width: 1024px) { .graficos-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 768px) {
   .graficos-grid { grid-template-columns: 1fr; }
   .kpi-grid      { grid-template-columns: repeat(2, 1fr); }
   .funcao-valores { display: none; }
   .legenda-ciclo  { display: none; }
   .comparativo-valores { display: none; }
-  .busca-input { width: 140px; }
+  .busca-input { width: 130px; }
+  .col-natureza, .col-elemento { display: none; }
 }
 @media (max-width: 480px) {
   .kpi-grid  { grid-template-columns: 1fr 1fr; }
@@ -536,7 +347,6 @@ tbody td { padding: 9px 12px; vertical-align: top; }
 </head>
 <body>
 
-<!-- HEADER -->
 <header>
   <div class="header-marca">
     <div class="header-brasao">⚖</div>
@@ -549,56 +359,43 @@ tbody td { padding: 9px 12px; vertical-align: top; }
   <div class="header-atualizado" id="hdr-atualizado">Carregando…</div>
 </header>
 
-<!-- CONTROLES -->
 <div class="controles">
   <label for="sel-municipio">Município</label>
-  <select id="sel-municipio">
-    <option value="">Carregando…</option>
-  </select>
+  <select id="sel-municipio"><option value="">Carregando…</option></select>
 
   <label for="sel-exercicio">Exercício</label>
-  <select id="sel-exercicio">
-    <option value="todos">Todos os anos</option>
-  </select>
+  <select id="sel-exercicio"><option value="todos">Todos os anos</option></select>
+
+  <label for="sel-orgao">Órgão</label>
+  <select id="sel-orgao"><option value="todos">Todos</option></select>
 
   <div class="legenda-ciclo">
-    <div class="legenda-item">
-      <div class="legenda-dot" style="background:var(--chart-emp)"></div>
-      Empenhado
-    </div>
-    <div class="legenda-item">
-      <div class="legenda-dot" style="background:var(--chart-liq)"></div>
-      Liquidado
-    </div>
-    <div class="legenda-item">
-      <div class="legenda-dot" style="background:var(--chart-pago)"></div>
-      Pago
-    </div>
+    <div class="legenda-item"><div class="legenda-dot" style="background:var(--chart-emp)"></div>Empenhado</div>
+    <div class="legenda-item"><div class="legenda-dot" style="background:var(--chart-liq)"></div>Liquidado</div>
+    <div class="legenda-item"><div class="legenda-dot" style="background:var(--chart-pago)"></div>Pago</div>
   </div>
 </div>
 
-<!-- CONTEÚDO PRINCIPAL -->
 <main id="main-content">
   <div class="loading"><div class="spinner"></div> Carregando dados…</div>
 </main>
 
 <script>
-// ============================================================
-// CONFIGURAÇÃO
-// ============================================================
-const DATA_BASE = './data';
-const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-const ANOS_PADRAO = [2026, 2025, 2024, 2023, 2022, 2021];
-const PRAZO_ALERTA_DIAS = 180;
+var DATA_BASE = './data';
+var MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+var ANOS_PADRAO = [2026, 2025, 2024, 2023, 2022, 2021];
+var PRAZO_ALERTA_DIAS = 180;
 
-let estado = {
+var estado = {
   municipio:       null,
   exercicio:       'todos',
+  orgaoFiltro:     'todos',
   funcaoFiltro:    null,
   filtroTipo:      null,
   viewBreakdown:   'secretarias',
   buscaTexto:      '',
-  expandidos:      {},
+  sortCol:         'empenhado',
+  sortDir:         'desc',
   dados:           {},
   charts:          {},
   anosDisponiveis: [],
@@ -612,10 +409,6 @@ function fmtBRL(v) {
   if (Math.abs(v) >= 1000000) return 'R$ ' + (v/1000000).toFixed(1).replace('.',',') + ' M';
   if (Math.abs(v) >= 1000) return 'R$ ' + Math.round(v/1000).toLocaleString('pt-BR') + ' k';
   return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:0, maximumFractionDigits:0});
-}
-function fmtBRLCompleto(v) {
-  if (v == null || isNaN(v)) return '—';
-  return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 }
 function fmtPct(v) {
   if (v == null) return '';
@@ -637,37 +430,44 @@ function formatarData(dt) {
   if (m) return m[3]+'/'+m[2]+'/'+m[1];
   return String(dt).slice(0,10);
 }
+function chipNatureza(nat) {
+  if (!nat) return '';
+  var cat = nat.split('-')[0];
+  var cls = 'chip-' + cat;
+  return '<span class="chip-natureza ' + cls + '">' + escHtml(nat) + '</span>';
+}
 
 // ============================================================
 // FETCH COM CACHE
 // ============================================================
-var cache = {};
+var _cache = {};
 async function fetchJSON(url) {
-  if (cache[url]) return cache[url];
+  if (_cache[url]) return _cache[url];
   var r = await fetch(url);
   if (!r.ok) return null;
   var d = await r.json();
-  cache[url] = d;
+  _cache[url] = d;
   return d;
 }
 
 // ============================================================
-// URL COMPARTILHÁVEL — novo
+// URL COMPARTILHÁVEL
 // ============================================================
 function lerHash() {
   var h = window.location.hash.slice(1);
   if (!h) return {};
-  var params = {};
-  h.split('&').forEach(function(p) {
-    var kv = p.split('=');
-    if (kv.length === 2) params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1]);
+  var p = {};
+  h.split('&').forEach(function(kv) {
+    var s = kv.split('=');
+    if (s.length === 2) p[decodeURIComponent(s[0])] = decodeURIComponent(s[1]);
   });
-  return params;
+  return p;
 }
 function salvarHash() {
   var p = [];
   if (estado.municipio) p.push('m=' + encodeURIComponent(estado.municipio));
   if (estado.exercicio && estado.exercicio !== 'todos') p.push('a=' + encodeURIComponent(estado.exercicio));
+  if (estado.orgaoFiltro && estado.orgaoFiltro !== 'todos') p.push('o=' + encodeURIComponent(estado.orgaoFiltro));
   window.location.hash = p.join('&');
 }
 
@@ -693,6 +493,7 @@ async function init() {
     estado.funcaoFiltro = null;
     estado.filtroTipo   = null;
     estado.buscaTexto   = '';
+    estado.orgaoFiltro  = 'todos';
     salvarHash();
     atualizarFiltrosSecundarios();
   });
@@ -705,7 +506,15 @@ async function init() {
     renderPainel();
   });
 
-  // Ler hash da URL
+  document.getElementById('sel-orgao').addEventListener('change', function(e) {
+    estado.orgaoFiltro  = e.target.value;
+    estado.funcaoFiltro = null;
+    estado.filtroTipo   = null;
+    salvarHash();
+    renderPainel();
+  });
+
+  // Restaurar estado do hash
   var hash = lerHash();
   if (hash.m) {
     var op = selMun.querySelector('option[value="' + hash.m + '"]');
@@ -713,17 +522,20 @@ async function init() {
   }
   estado.municipio = selMun.value;
   if (hash.a) estado.exercicio = hash.a;
+  if (hash.o) estado.orgaoFiltro = hash.o;
 
   await atualizarFiltrosSecundarios();
 }
 
 // ============================================================
-// ATUALIZAR FILTROS SECUNDÁRIOS
+// ATUALIZAR FILTROS SECUNDÁRIOS (Exercício + Órgão)
 // ============================================================
 async function atualizarFiltrosSecundarios() {
   var slug = estado.municipio;
-  var kpis = await fetchJSON(DATA_BASE + '/' + slug + '_kpis.json');
+  var kpis   = await fetchJSON(DATA_BASE + '/' + slug + '_kpis.json');
+  var orgaos = await fetchJSON(DATA_BASE + '/' + slug + '_orgaos.json');
 
+  // Exercício
   var selEx = document.getElementById('sel-exercicio');
   var anosComDados = ANOS_PADRAO.filter(function(a) {
     return kpis && kpis.anos && (kpis.anos[a] || kpis.anos[String(a)]);
@@ -731,20 +543,31 @@ async function atualizarFiltrosSecundarios() {
   estado.anosDisponiveis = anosComDados;
   selEx.innerHTML = '<option value="todos">Todos os anos</option>' +
     anosComDados.map(function(a) { return '<option value="' + a + '">' + a + '</option>'; }).join('');
-
   if (estado.exercicio !== 'todos' && anosComDados.indexOf(parseInt(estado.exercicio)) === -1) {
     estado.exercicio = 'todos';
   }
   selEx.value = estado.exercicio;
 
+  // Órgão
+  var selOrg = document.getElementById('sel-orgao');
+  var lista = orgaos && orgaos.orgaos || [];
+  selOrg.innerHTML = '<option value="todos">Todos os órgãos</option>' +
+    lista.map(function(o) { return '<option value="' + escHtml(o) + '">' + escHtml(o) + '</option>'; }).join('');
+  // Restaurar seleção anterior se ainda válida
+  if (estado.orgaoFiltro && estado.orgaoFiltro !== 'todos') {
+    var opOrg = selOrg.querySelector('option[value="' + escHtml(estado.orgaoFiltro) + '"]');
+    if (opOrg) { selOrg.value = estado.orgaoFiltro; }
+    else { estado.orgaoFiltro = 'todos'; selOrg.value = 'todos'; }
+  }
+
   await renderPainel();
 }
 
 // ============================================================
-// CARREGA DADOS DO MUNICÍPIO
+// CARREGAR DADOS
 // ============================================================
 async function carregarDados(slug) {
-  var resultados = await Promise.all([
+  var r = await Promise.all([
     fetchJSON(DATA_BASE + '/' + slug + '_kpis.json'),
     fetchJSON(DATA_BASE + '/' + slug + '_mensal.json'),
     fetchJSON(DATA_BASE + '/' + slug + '_funcoes.json'),
@@ -752,10 +575,16 @@ async function carregarDados(slug) {
     fetchJSON(DATA_BASE + '/' + slug + '_natureza.json'),
     fetchJSON(DATA_BASE + '/comparativo.json'),
   ]);
-  return {
-    kpis: resultados[0], mensal: resultados[1], funcoes: resultados[2],
-    empenhos: resultados[3], natureza: resultados[4], comparativo: resultados[5]
-  };
+  return { kpis:r[0], mensal:r[1], funcoes:r[2], empenhos:r[3], natureza:r[4], comparativo:r[5] };
+}
+
+// ============================================================
+// FILTRAR LINHAS DE EMPENHO pelo órgão selecionado
+// Aplicado ANTES de qualquer outro filtro — é o filtro primário de escopo
+// ============================================================
+function filtrarPorOrgao(linhas) {
+  if (!estado.orgaoFiltro || estado.orgaoFiltro === 'todos') return linhas;
+  return linhas.filter(function(l) { return l.orgao === estado.orgaoFiltro; });
 }
 
 // ============================================================
@@ -764,10 +593,9 @@ async function carregarDados(slug) {
 async function renderPainel() {
   var main = document.getElementById('main-content');
   main.innerHTML = '<div class="loading"><div class="spinner"></div> Carregando…</div>';
-  var charts = estado.charts;
-  Object.keys(charts).forEach(function(k) { if (charts[k]) charts[k].destroy(); });
+  var ch = estado.charts;
+  Object.keys(ch).forEach(function(k) { if (ch[k]) ch[k].destroy(); });
   estado.charts = {};
-  estado.expandidos = {};
 
   var slug = estado.municipio;
   if (!slug) return;
@@ -779,29 +607,16 @@ async function renderPainel() {
   var anosRender = estado.anosDisponiveis;
 
   main.innerHTML =
-    // Mapa + KPIs lado a lado em telas grandes
-    '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">' +
-      '<div style="flex:0 0 auto;min-width:220px;max-width:280px" id="sec-mapa"></div>' +
-      '<div style="flex:1;min-width:300px">' +
-        '<section id="sec-kpis">' +
-          '<div class="secao-titulo">' +
-            'Totais por ano ' +
-            '<span class="ajuda-wrap">' +
-              '<button class="ajuda-btn">?</button>' +
-              '<div class="ajuda-popup">Empenhado = compromisso formal do município. Liquidado = bem entregue ou serviço prestado. Pago = dinheiro que saiu do caixa. Passe o mouse sobre cada card para ver o ciclo completo.</div>' +
-            '</span>' +
-          '</div>' +
-          '<div class="kpi-grid" id="kpi-grid"></div>' +
-        '</section>' +
+    '<section id="sec-kpis">' +
+      '<div class="secao-titulo">Totais por ano ' +
+        ajuda('Empenhado = compromisso formal do município. Liquidado = bem entregue ou serviço prestado. Pago = dinheiro que saiu do caixa. Passe o mouse sobre cada card para ver o ciclo completo.') +
       '</div>' +
-    '</div>' +
+      '<div class="kpi-grid" id="kpi-grid"></div>' +
+    '</section>' +
 
     '<section id="sec-graficos">' +
       '<div class="secao-titulo">Evolução mensal por ano ' +
-        '<span class="ajuda-wrap">' +
-          '<button class="ajuda-btn">?</button>' +
-          '<div class="ajuda-popup">Cada gráfico mostra o ciclo financeiro mês a mês: empenhado (azul), liquidado (dourado) e pago (verde). Picos no fim do ano são comuns — empenhos de dezembro fecham o orçamento.</div>' +
-        '</span>' +
+        ajuda('Cada gráfico mostra o ciclo financeiro mês a mês. Picos no fim do ano são comuns — empenhos de dezembro fecham o orçamento.') +
       '</div>' +
       '<div class="graficos-grid" id="graficos-grid"></div>' +
     '</section>' +
@@ -810,16 +625,14 @@ async function renderPainel() {
       '<div class="secao-topo">' +
         '<div class="secao-titulo">' +
           (exercicio === 'todos' ? 'Todos os anos' : exercicio) +
+          (estado.orgaoFiltro && estado.orgaoFiltro !== 'todos' ? ' · <em style="text-transform:none;font-weight:400">' + escHtml(estado.orgaoFiltro) + '</em>' : '') +
           ' <span style="color:var(--cinza-medio);font-size:10px;font-weight:400;text-transform:none">· clique para filtrar empenhos</span> ' +
-          '<span class="ajuda-wrap">' +
-            '<button class="ajuda-btn">?</button>' +
-            '<div class="ajuda-popup">Secretarias = agrupamento por área de política pública (Saúde, Educação, Urbanismo...). Natureza = tipo econômico do gasto (Pessoal, Custeio, Capital...). A barra mostra o percentual liquidado e pago.</div>' +
-          '</span>' +
+          ajuda('Secretarias = área de política pública. Natureza = tipo econômico (Pessoal, Custeio, Capital). A barra mostra % liquidado e pago.') +
         '</div>' +
         '<div class="toggle-wrap">' +
           '<button class="toggle-btn ' + (estado.viewBreakdown==='secretarias'?'ativo':'') + '" onclick="setBreakdown(\'secretarias\')">Secretarias</button>' +
           '<button class="toggle-btn ' + (estado.viewBreakdown==='natureza'?'ativo':'') + '" onclick="setBreakdown(\'natureza\')">Natureza</button>' +
-          '<button class="toggle-btn ' + (estado.viewBreakdown==='comparativo'?'ativo':'') + '" onclick="setBreakdown(\'comparativo\')">Comparar municípios</button>' +
+          '<button class="toggle-btn ' + (estado.viewBreakdown==='comparativo'?'ativo':'') + '" onclick="setBreakdown(\'comparativo\')">Comparar</button>' +
         '</div>' +
       '</div>' +
       '<div class="funcoes-lista" id="breakdown-lista"></div>' +
@@ -829,15 +642,13 @@ async function renderPainel() {
       '<div class="empenhos-header">' +
         '<div class="secao-titulo" style="margin-bottom:0">' +
           (exercicio === 'todos' ? 'Maiores empenhos — todos os anos' : 'Maiores empenhos — ' + exercicio) +
-          ' <span class="ajuda-wrap">' +
-            '<button class="ajuda-btn">?</button>' +
-            '<div class="ajuda-popup">Top 100 empenhos por valor. Clique em uma linha para ver o histórico completo do empenho. Badge vermelho indica empenho ou liquidação sem pagamento há mais de 180 dias.</div>' +
-          '</span>' +
+          ' ' + ajuda('Clique em qualquer linha para expandir Liquidado, Pago, Status, Histórico, Elemento e Natureza. Badge vermelho = sem pagamento há mais de 180 dias.') +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<div class="busca-wrap">' +
             '<span class="busca-icon">🔍</span>' +
-            '<input class="busca-input" id="busca-input" type="text" placeholder="Buscar fornecedor ou descrição…">' +
+            '<input class="busca-input" id="busca-input" type="text" placeholder="Buscar fornecedor…">' +
+            '<span id="busca-badge" style="display:none" class="busca-badge"></span>' +
           '</div>' +
           '<div id="filtro-ativo-wrap"></div>' +
         '</div>' +
@@ -845,15 +656,14 @@ async function renderPainel() {
       '<div id="tabela-wrap"></div>' +
     '</section>';
 
-  renderMapa(slug);
   renderKPIs(dados.kpis, exercicio, anosRender);
   renderGraficos(dados.mensal, exercicio, anosRender);
   renderBreakdown();
   renderEmpenhos();
 
-  // Busca em tempo real
   var inputBusca = document.getElementById('busca-input');
   if (inputBusca) {
+    if (estado.buscaTexto) inputBusca.value = estado.buscaTexto;
     inputBusca.addEventListener('input', function(e) {
       estado.buscaTexto = e.target.value;
       renderEmpenhos();
@@ -861,116 +671,36 @@ async function renderPainel() {
   }
 }
 
-// ============================================================
-// MAPA SVG — novo
-// ============================================================
-// Coordenadas aproximadas dos 9 municípios no litoral paulista
-// Mapeadas para um viewBox 0 0 200 460
-var MAPA_MUNICIPIOS = [
-  { slug:'bertioga',       nome:'Bertioga',       x:85,  y:55  },
-  { slug:'guaruja',        nome:'Guarujá',         x:60,  y:90  },
-  { slug:'itanhaem',       nome:'Itanhaém',        x:65,  y:180 },
-  { slug:'mongagua',       nome:'Mongaguá',        x:72,  y:200 },
-  { slug:'peruibe',        nome:'Peruíbe',         x:65,  y:230 },
-  { slug:'sao-sebastiao',  nome:'S. Sebastião',    x:118, y:25  },
-  { slug:'caraguatatuba',  nome:'Caraguatatuba',   x:125, y:55  },
-  { slug:'ubatuba',        nome:'Ubatuba',         x:140, y:25  },
-  { slug:'ilhabela',       nome:'Ilhabela',        x:145, y:65  },
-];
-
-function renderMapa(slugAtivo) {
-  var secMapa = document.getElementById('sec-mapa');
-  if (!secMapa) return;
-
-  var pontos = MAPA_MUNICIPIOS.map(function(m) {
-    var ativo = m.slug === slugAtivo ? ' ativo' : '';
-    return '<g class="mapa-ponto' + ativo + '" onclick="selecionarMunicipio(\'' + m.slug + '\')" role="button" aria-label="' + m.nome + '">' +
-      '<circle cx="' + m.x + '" cy="' + m.y + '" r="7"/>' +
-      '<text x="' + m.x + '" y="' + (m.y + 0.5) + '" text-anchor="middle" dominant-baseline="middle">' + m.nome.slice(0,2) + '</text>' +
-      '<title>' + m.nome + '</title>' +
-    '</g>';
-  }).join('');
-
-  // Linha costeira simplificada
-  var costa = 'M 55,280 C 58,250 62,240 65,230 C 68,220 70,210 72,200 C 74,190 70,185 65,180 C 62,160 60,140 62,120 C 63,105 60,95 60,90 C 62,75 75,65 85,55 C 95,45 108,35 118,25 C 128,15 138,18 140,25 C 145,40 148,55 145,65 C 142,75 130,70 125,55';
-
-  secMapa.innerHTML =
-    '<div class="mapa-container">' +
-      '<div class="mapa-titulo">Selecione o município</div>' +
-      '<svg class="mapa-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">' +
-        '<path d="' + costa + '" fill="none" stroke="#c8dff5" stroke-width="18" stroke-linecap="round"/>' +
-        '<path d="' + costa + '" fill="none" stroke="#e8f4fd" stroke-width="14" stroke-linecap="round"/>' +
-        pontos +
-      '</svg>' +
-    '</div>';
-}
-
-function selecionarMunicipio(slug) {
-  var sel = document.getElementById('sel-municipio');
-  if (sel) sel.value = slug;
-  estado.municipio    = slug;
-  estado.funcaoFiltro = null;
-  estado.filtroTipo   = null;
-  estado.buscaTexto   = '';
-  salvarHash();
-  atualizarFiltrosSecundarios();
+function ajuda(txt) {
+  return '<span class="ajuda-wrap"><button class="ajuda-btn">?</button><div class="ajuda-popup">' + escHtml(txt) + '</div></span>';
 }
 
 // ============================================================
-// TOGGLE BREAKDOWN
-// ============================================================
-function setBreakdown(view) {
-  estado.viewBreakdown = view;
-  estado.funcaoFiltro  = null;
-  estado.filtroTipo    = null;
-  document.querySelectorAll('.toggle-btn').forEach(function(b) {
-    var mapa = { 'secretarias': 'Secretarias', 'natureza': 'Natureza', 'comparativo': 'Comparar municípios' };
-    b.classList.toggle('ativo', b.textContent.trim() === mapa[view]);
-  });
-  renderBreakdown();
-  renderEmpenhos();
-}
-
-function renderBreakdown() {
-  if (estado.viewBreakdown === 'secretarias') {
-    renderFuncoes(estado.dados.funcoes, estado.exercicio);
-  } else if (estado.viewBreakdown === 'natureza') {
-    renderNatureza(estado.dados.natureza, estado.exercicio);
-  } else {
-    renderComparativo(estado.dados.comparativo, estado.exercicio);
-  }
-}
-
-// ============================================================
-// CAMADA 1 — KPI CARDS
+// KPI CARDS
 // ============================================================
 function renderKPIs(kpis, exercicio, anosRender) {
   var grid = document.getElementById('kpi-grid');
   if (!kpis) { grid.innerHTML = vazio('Dados não disponíveis'); return; }
-
   var anoAtual = new Date().getFullYear();
   var anosShow = exercicio === 'todos' ? anosRender : [parseInt(exercicio)];
 
   grid.innerHTML = anosShow.map(function(ano) {
     var d = kpis.anos && (kpis.anos[ano] || kpis.anos[String(ano)]);
     var isAtual = ano === anoAtual;
-
     if (!d) return '<div class="kpi-card kpi-vazio"><div class="kpi-ano">' + ano + '</div><div class="kpi-valor">Sem dados</div></div>';
 
     var varPct = d.variacao_pct;
-    var varClass='neu', varIcon='—', varTxt='sem comparativo';
+    var vc='neu', vi='—', vt='sem comparativo';
     if (varPct != null) {
-      if (varPct > 0) { varClass='pos'; varIcon='▲'; varTxt = fmtPct(varPct) + ' vs ano anterior'; }
-      else if (varPct < 0) { varClass='neg'; varIcon='▼'; varTxt = fmtPct(varPct) + ' vs ano anterior'; }
-      else { varTxt='igual ao ano anterior'; }
+      if (varPct > 0) { vc='pos'; vi='▲'; vt=fmtPct(varPct)+' vs ano anterior'; }
+      else if (varPct < 0) { vc='neg'; vi='▼'; vt=fmtPct(varPct)+' vs ano anterior'; }
+      else vt='igual ao ano anterior';
     }
-    var sv = splitValor(d.empenhado);
-    var num=sv[0], uni=sv[1];
-
-    return '<div class="kpi-card ' + (isAtual ? 'ano-atual' : '') + '">' +
-      '<div class="kpi-ano">Total ' + ano + (isAtual ? ' · atual' : '') + '</div>' +
-      '<div class="kpi-valor">' + num + ' <span class="kpi-unidade">' + uni + '</span></div>' +
-      '<div class="kpi-variacao ' + varClass + '">' + varIcon + ' ' + varTxt + '</div>' +
+    var sv=splitValor(d.empenhado);
+    return '<div class="kpi-card ' + (isAtual?'ano-atual':'') + '">' +
+      '<div class="kpi-ano">Total ' + ano + (isAtual?' · atual':'') + '</div>' +
+      '<div class="kpi-valor">' + sv[0] + ' <span class="kpi-unidade">' + sv[1] + '</span></div>' +
+      '<div class="kpi-variacao ' + vc + '">' + vi + ' ' + vt + '</div>' +
       '<div class="kpi-tooltip">' +
         '<div class="tooltip-linha"><span class="tooltip-label">Empenhado</span><span class="tooltip-valor">' + fmtBRL(d.empenhado) + '</span></div>' +
         '<div class="tooltip-linha"><span class="tooltip-label">Liquidado</span><span class="tooltip-valor">' + fmtBRL(d.liquidado) + '<span class="tooltip-pct pct-liq">' + d.pct_liquidado + '%</span></span></div>' +
@@ -981,141 +711,165 @@ function renderKPIs(kpis, exercicio, anosRender) {
 }
 
 // ============================================================
-// CAMADA 2 — GRÁFICOS MENSAIS
+// GRÁFICOS MENSAIS
+// Filtro de órgão: proporcional — filtra empenhos, recalcula meses
 // ============================================================
 function renderGraficos(mensal, exercicio, anosRender) {
   var grid = document.getElementById('graficos-grid');
   if (!mensal) { grid.innerHTML = vazio('Dados mensais não disponíveis'); return; }
-
-  var anos = exercicio === 'todos' ? anosRender.slice(0, 6) : [parseInt(exercicio)];
+  var anos = exercicio === 'todos' ? anosRender.slice(0,6) : [parseInt(exercicio)];
   var isSingle = anos.length === 1;
-
   grid.className = 'graficos-grid' + (isSingle ? ' single' : '');
+
+  // Quando há filtro de órgão, recalcular mensais a partir dos empenhos filtrados
+  var maisEmpenhos = estado.dados.empenhos;
+  var temFiltroOrgao = estado.orgaoFiltro && estado.orgaoFiltro !== 'todos';
 
   grid.innerHTML = anos.map(function(ano) {
     return '<div class="grafico-card">' +
-      '<div class="grafico-header">' +
-        '<div class="grafico-ano">' + ano + '</div>' +
-        '<div><span class="grafico-total-label">Total</span><span class="grafico-total-valor" id="gtotal-' + ano + '">—</span></div>' +
-      '</div>' +
+      '<div class="grafico-header"><div class="grafico-ano">' + ano + '</div>' +
+      '<div><span class="grafico-total-label">Total</span><span class="grafico-total-valor" id="gtotal-' + ano + '">—</span></div></div>' +
       '<div class="grafico-container"><canvas id="chart-' + ano + '"></canvas></div>' +
     '</div>';
   }).join('');
 
   anos.forEach(function(ano) {
-    var d = mensal.anos && (mensal.anos[ano] || mensal.anos[String(ano)]);
-    if (!d) return;
-    var emp  = MESES.map(function(_,i) { return (d[i+1] ? d[i+1].empenhado : 0) || 0; });
-    var liq  = MESES.map(function(_,i) { return (d[i+1] ? d[i+1].liquidado : 0) || 0; });
-    var pago = MESES.map(function(_,i) { return (d[i+1] ? d[i+1].pago      : 0) || 0; });
+    var emp=[], liq=[], pago=[];
+
+    if (temFiltroOrgao && maisEmpenhos) {
+      // Recalcular mensais filtrando por órgão
+      var linhasAno = (maisEmpenhos.anos && (maisEmpenhos.anos[ano] || maisEmpenhos.anos[String(ano)])) || [];
+      var filtradas = linhasAno.filter(function(e) { return e.orgao === estado.orgaoFiltro; });
+      var meses = {};
+      for (var i=1; i<=12; i++) meses[i] = {e:0, l:0, p:0};
+      filtradas.forEach(function(e) {
+        var dt = e.dt_empenho || '';
+        var mm = String(dt).match(/^(\d{4})-(\d{2})/);
+        if (mm) { var mes=parseInt(mm[2]); if(mes>=1&&mes<=12){ meses[mes].e+=e.empenhado||0; meses[mes].l+=e.liquidado||0; meses[mes].p+=e.pago||0; } }
+      });
+      emp  = MESES.map(function(_,i){ return meses[i+1].e; });
+      liq  = MESES.map(function(_,i){ return meses[i+1].l; });
+      pago = MESES.map(function(_,i){ return meses[i+1].p; });
+    } else {
+      var d = mensal.anos && (mensal.anos[ano] || mensal.anos[String(ano)]);
+      if (!d) return;
+      emp  = MESES.map(function(_,i){ return (d[i+1]?d[i+1].empenhado:0)||0; });
+      liq  = MESES.map(function(_,i){ return (d[i+1]?d[i+1].liquidado:0)||0; });
+      pago = MESES.map(function(_,i){ return (d[i+1]?d[i+1].pago:0)||0; });
+    }
+
     var total = emp.reduce(function(a,b){return a+b;},0);
     var el = document.getElementById('gtotal-' + ano);
     if (el) el.textContent = fmtBRL(total);
     var canvas = document.getElementById('chart-' + ano);
     if (!canvas) return;
-    var ctx = canvas.getContext('2d');
-    estado.charts['chart-' + ano] = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: MESES,
-        datasets: [
-          { label:'Empenhado', data:emp, borderColor:'#0057A8', backgroundColor:'rgba(0,87,168,.08)', fill:true, tension:.35, pointRadius:3, pointHoverRadius:5, borderWidth:2 },
-          { label:'Liquidado', data:liq, borderColor:'#C8960C', backgroundColor:'transparent', fill:false, tension:.35, pointRadius:2, pointHoverRadius:4, borderWidth:1.5, borderDash:[4,3] },
-          { label:'Pago',      data:pago, borderColor:'#1B6B3A', backgroundColor:'transparent', fill:false, tension:.35, pointRadius:2, pointHoverRadius:4, borderWidth:1.5, borderDash:[2,2] },
-        ],
-      },
-      options: {
+    estado.charts['chart-'+ano] = new Chart(canvas.getContext('2d'), {
+      type:'line',
+      data:{ labels:MESES, datasets:[
+        {label:'Empenhado',data:emp,borderColor:'#0057A8',backgroundColor:'rgba(0,87,168,.08)',fill:true,tension:.35,pointRadius:3,pointHoverRadius:5,borderWidth:2},
+        {label:'Liquidado',data:liq,borderColor:'#C8960C',backgroundColor:'transparent',fill:false,tension:.35,pointRadius:2,pointHoverRadius:4,borderWidth:1.5,borderDash:[4,3]},
+        {label:'Pago',data:pago,borderColor:'#1B6B3A',backgroundColor:'transparent',fill:false,tension:.35,pointRadius:2,pointHoverRadius:4,borderWidth:1.5,borderDash:[2,2]},
+      ]},
+      options:{
         responsive:true, maintainAspectRatio:false,
-        interaction:{ mode:'index', intersect:false },
-        plugins:{
-          legend:{ display:false },
-          tooltip:{ backgroundColor:'#2C3E50', padding:10, callbacks:{ label: function(c) { return ' ' + c.dataset.label + ': ' + fmtBRL(c.raw); } } }
-        },
-        scales:{
-          x:{ grid:{display:false}, ticks:{font:{size:10}, color:'#6B7A8D'} },
-          y:{ grid:{color:'rgba(0,0,0,.04)'}, ticks:{font:{size:10}, color:'#6B7A8D', callback:function(v){ return fmtBRL(v); } } }
-        }
+        interaction:{mode:'index',intersect:false},
+        plugins:{legend:{display:false},tooltip:{backgroundColor:'#2C3E50',padding:10,callbacks:{label:function(c){return ' '+c.dataset.label+': '+fmtBRL(c.raw);}}}},
+        scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#6B7A8D'}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10},color:'#6B7A8D',callback:function(v){return fmtBRL(v);}}}}
       }
     });
   });
 }
 
 // ============================================================
-// CAMADA 3A — SECRETARIAS
+// TOGGLE BREAKDOWN
 // ============================================================
-function calcularTotalGeral(itens) {
-  return itens.reduce(function(s, f) { return s + f.empenhado; }, 0);
+function setBreakdown(view) {
+  estado.viewBreakdown = view;
+  estado.funcaoFiltro  = null;
+  estado.filtroTipo    = null;
+  document.querySelectorAll('.toggle-btn').forEach(function(b) {
+    var mapa = {'secretarias':'Secretarias','natureza':'Natureza','comparativo':'Comparar'};
+    b.classList.toggle('ativo', b.textContent.trim() === mapa[view]);
+  });
+  renderBreakdown();
+  renderEmpenhos();
+}
+function renderBreakdown() {
+  if (estado.viewBreakdown === 'secretarias') renderFuncoes(estado.dados.funcoes, estado.exercicio);
+  else if (estado.viewBreakdown === 'natureza') renderNatureza(estado.dados.natureza, estado.exercicio);
+  else renderComparativo(estado.dados.comparativo, estado.exercicio);
+}
+
+// ============================================================
+// BREAKDOWN — helper de totais com filtro de órgão
+// ============================================================
+function coletarBreakdownItens(dados_campo, campo_chave, tipo) {
+  var exercicio = estado.exercicio;
+  var anos = exercicio === 'todos' ? ANOS_PADRAO : [parseInt(exercicio)];
+  var mapa = {};
+  var temFiltroOrgao = estado.orgaoFiltro && estado.orgaoFiltro !== 'todos';
+
+  if (temFiltroOrgao) {
+    // Recalcular a partir dos empenhos filtrados por órgão
+    var emps = estado.dados.empenhos;
+    anos.forEach(function(ano) {
+      var arr = (emps && emps.anos && (emps.anos[ano] || emps.anos[String(ano)])) || [];
+      arr.filter(function(e) { return e.orgao === estado.orgaoFiltro; }).forEach(function(e) {
+        var chave = (tipo === 'funcao' ? e.funcao : e.natureza) || 'Não classificado';
+        if (!mapa[chave]) mapa[chave] = {empenhado:0,liquidado:0,pago:0};
+        mapa[chave].empenhado += e.empenhado || 0;
+        mapa[chave].liquidado += e.liquidado || 0;
+        mapa[chave].pago      += e.pago      || 0;
+      });
+    });
+  } else {
+    anos.forEach(function(ano) {
+      var arr = (dados_campo && dados_campo.anos && (dados_campo.anos[ano] || dados_campo.anos[String(ano)])) || [];
+      arr.forEach(function(f) {
+        var chave = f[campo_chave] || 'Não classificado';
+        if (!mapa[chave]) mapa[chave] = {empenhado:0,liquidado:0,pago:0};
+        mapa[chave].empenhado += f.empenhado || 0;
+        mapa[chave].liquidado += f.liquidado || 0;
+        mapa[chave].pago      += f.pago      || 0;
+      });
+    });
+  }
+
+  return Object.keys(mapa).map(function(ch) {
+    var v = mapa[ch];
+    return {
+      chave:ch, nome:ch,
+      empenhado:v.empenhado, liquidado:v.liquidado, pago:v.pago,
+      pct_liquidado: v.empenhado > 0 ? v.liquidado/v.empenhado*100 : 0,
+      pct_pago:      v.empenhado > 0 ? v.pago/v.empenhado*100 : 0,
+    };
+  }).sort(function(a,b){ return b.empenhado - a.empenhado; });
 }
 
 function renderFuncoes(funcoes, exercicio) {
   var lista = document.getElementById('breakdown-lista');
-  if (!funcoes) { lista.innerHTML = vazio('Dados não disponíveis'); return; }
-
-  var anos = exercicio === 'todos' ? ANOS_PADRAO : [parseInt(exercicio)];
-  var mapa = {};
-  anos.forEach(function(ano) {
-    var arr = funcoes.anos && (funcoes.anos[ano] || funcoes.anos[String(ano)]) || [];
-    arr.forEach(function(f) {
-      if (!mapa[f.funcao]) mapa[f.funcao] = {empenhado:0, liquidado:0, pago:0};
-      mapa[f.funcao].empenhado += f.empenhado;
-      mapa[f.funcao].liquidado += f.liquidado;
-      mapa[f.funcao].pago      += f.pago;
-    });
-  });
-  var itens = Object.keys(mapa).map(function(fn) {
-    var v = mapa[fn];
-    return {
-      chave: fn, nome: fn,
-      empenhado: v.empenhado, liquidado: v.liquidado, pago: v.pago,
-      pct_liquidado: v.empenhado > 0 ? v.liquidado/v.empenhado*100 : 0,
-      pct_pago:      v.empenhado > 0 ? v.pago/v.empenhado*100 : 0,
-    };
-  }).sort(function(a,b){ return b.empenhado - a.empenhado; });
-
-  renderListaBreakdown(lista, itens, 'funcao', calcularTotalGeral(itens));
+  if (!funcoes && !(estado.orgaoFiltro && estado.orgaoFiltro !== 'todos')) {
+    lista.innerHTML = vazio('Dados não disponíveis'); return;
+  }
+  var itens = coletarBreakdownItens(funcoes, 'funcao', 'funcao');
+  renderListaBreakdown(lista, itens, 'funcao');
 }
 
-// ============================================================
-// CAMADA 3B — NATUREZA
-// ============================================================
 function renderNatureza(natureza, exercicio) {
   var lista = document.getElementById('breakdown-lista');
-  if (!natureza) { lista.innerHTML = vazio('Dados não disponíveis'); return; }
-
-  var anos = exercicio === 'todos' ? ANOS_PADRAO : [parseInt(exercicio)];
-  var mapa = {};
-  anos.forEach(function(ano) {
-    var arr = natureza.anos && (natureza.anos[ano] || natureza.anos[String(ano)]) || [];
-    arr.forEach(function(n) {
-      if (!mapa[n.natureza]) mapa[n.natureza] = {empenhado:0, liquidado:0, pago:0};
-      mapa[n.natureza].empenhado += n.empenhado;
-      mapa[n.natureza].liquidado += n.liquidado;
-      mapa[n.natureza].pago      += n.pago;
-    });
-  });
-  var itens = Object.keys(mapa).map(function(nat) {
-    var v = mapa[nat];
-    return {
-      chave: nat, nome: nat,
-      empenhado: v.empenhado, liquidado: v.liquidado, pago: v.pago,
-      pct_liquidado: v.empenhado > 0 ? v.liquidado/v.empenhado*100 : 0,
-      pct_pago:      v.empenhado > 0 ? v.pago/v.empenhado*100 : 0,
-    };
-  }).sort(function(a,b){ return b.empenhado - a.empenhado; });
-
-  renderListaBreakdown(lista, itens, 'natureza', calcularTotalGeral(itens));
+  var itens = coletarBreakdownItens(natureza, 'natureza', 'natureza');
+  renderListaBreakdown(lista, itens, 'natureza');
 }
 
-function renderListaBreakdown(lista, itens, tipo, totalGeral) {
+function renderListaBreakdown(lista, itens, tipo) {
   if (!itens.length) { lista.innerHTML = vazio('Sem dados para este período'); return; }
+  var total = itens.reduce(function(s,f){ return s+f.empenhado; }, 0);
   lista.innerHTML = itens.map(function(f) {
-    var pctOrcamento = totalGeral > 0 ? (f.empenhado/totalGeral*100).toFixed(1) + '%' : '';
+    var pct = total > 0 ? (f.empenhado/total*100).toFixed(1)+'%' : '';
     return '<div class="funcao-item" data-chave="' + escHtml(f.chave) + '" data-tipo="' + tipo + '"' +
       ' onclick="filtrarBreakdown(\'' + escHtml(f.chave).replace(/'/g,"\\'") + '\',\'' + tipo + '\')">' +
       '<div class="funcao-topo">' +
-        '<div class="funcao-nome">' + escHtml(f.nome) +
-          (pctOrcamento ? '<span class="funcao-pct-orcamento">· ' + pctOrcamento + ' do orçamento</span>' : '') +
-        '</div>' +
+        '<div class="funcao-nome">' + escHtml(f.nome) + (pct ? '<span class="funcao-pct-orcamento">· ' + pct + '</span>' : '') + '</div>' +
         '<div class="funcao-valores">' +
           '<div class="funcao-valor-item"><div class="funcao-valor-label">Empenhado</div><div class="funcao-valor-num v-emp">' + fmtBRL(f.empenhado) + '</div></div>' +
           '<div class="funcao-valor-item"><div class="funcao-valor-label">Liquidado</div><div class="funcao-valor-num v-liq">' + fmtBRL(f.liquidado) + '</div></div>' +
@@ -1130,43 +884,35 @@ function renderListaBreakdown(lista, itens, tipo, totalGeral) {
   }).join('');
 }
 
-// ============================================================
-// CAMADA 3C — COMPARATIVO — novo
-// ============================================================
 function renderComparativo(comparativo, exercicio) {
   var lista = document.getElementById('breakdown-lista');
-  if (!comparativo) { lista.innerHTML = vazio('Dados de comparativo não disponíveis. Execute o step6 para gerar.'); return; }
-
+  if (!comparativo) { lista.innerHTML = vazio('Execute o step6 para gerar o comparativo.'); return; }
   var anos = exercicio === 'todos' ? ANOS_PADRAO : [parseInt(exercicio)];
   var mapa = {};
   anos.forEach(function(ano) {
-    var arr = comparativo.anos && (comparativo.anos[ano] || comparativo.anos[String(ano)]) || [];
+    var arr = (comparativo.anos && (comparativo.anos[ano] || comparativo.anos[String(ano)])) || [];
     arr.forEach(function(m) {
-      if (!mapa[m.slug]) mapa[m.slug] = { slug: m.slug, nome: m.nome, empenhado:0, pago:0, qtd:0 };
+      if (!mapa[m.slug]) mapa[m.slug] = {slug:m.slug,nome:m.nome,empenhado:0,pago:0,qtd:0};
       mapa[m.slug].empenhado += m.empenhado;
       mapa[m.slug].pago      += m.pago;
       mapa[m.slug].qtd       += m.qtd_empenhos;
     });
   });
-
-  var itens = Object.values(mapa).sort(function(a,b){ return b.empenhado - a.empenhado; });
+  var itens = Object.values(mapa).sort(function(a,b){ return b.empenhado-a.empenhado; });
   var maxEmp = itens.length ? itens[0].empenhado : 1;
-
-  if (!itens.length) { lista.innerHTML = vazio('Sem dados comparativos para este período'); return; }
-
-  var rankClasses = ['top1','top2','top3'];
+  var rkCls = ['top1','top2','top3'];
   lista.innerHTML = '<div class="comparativo-grid">' +
-    itens.map(function(m, i) {
-      var pctBarra = maxEmp > 0 ? (m.empenhado/maxEmp*100).toFixed(1) : 0;
-      var pctPagoBarra = m.empenhado > 0 ? (m.pago/m.empenhado*100).toFixed(1) : 0;
-      var ativoCls = m.slug === estado.municipio ? ' ativo-mun' : '';
-      var rankCls = i < 3 ? ' ' + rankClasses[i] : '';
-      return '<div class="comparativo-item' + ativoCls + '" onclick="selecionarMunicipio(\'' + m.slug + '\')">' +
-        '<div class="comparativo-rank' + rankCls + '">' + (i+1) + '</div>' +
+    itens.map(function(m,i) {
+      var pb = maxEmp > 0 ? (m.empenhado/maxEmp*100).toFixed(1) : 0;
+      var pp = m.empenhado > 0 ? (m.pago/m.empenhado*100).toFixed(1) : 0;
+      var ac = m.slug === estado.municipio ? ' ativo-mun' : '';
+      var rk = i < 3 ? ' '+rkCls[i] : '';
+      return '<div class="comparativo-item' + ac + '" onclick="selecionarMunicipio(\'' + m.slug + '\')">' +
+        '<div class="comparativo-rank' + rk + '">' + (i+1) + '</div>' +
         '<div class="comparativo-nome">' + escHtml(m.nome) + '</div>' +
         '<div class="comparativo-barra-wrap">' +
-          '<div class="comparativo-barra-emp"  style="width:' + pctBarra + '%"></div>' +
-          '<div class="comparativo-barra-pago" style="width:' + (pctBarra * pctPagoBarra/100).toFixed(1) + '%"></div>' +
+          '<div class="comparativo-barra-emp"  style="width:' + pb + '%"></div>' +
+          '<div class="comparativo-barra-pago" style="width:' + (pb*pp/100).toFixed(1) + '%"></div>' +
         '</div>' +
         '<div class="comparativo-valores">' +
           '<div class="comparativo-valor-item"><div class="comparativo-valor-label">Empenhado</div><div class="comparativo-valor-num v-emp">' + fmtBRL(m.empenhado) + '</div></div>' +
@@ -1179,11 +925,9 @@ function renderComparativo(comparativo, exercicio) {
 
 function filtrarBreakdown(chave, tipo) {
   if (estado.funcaoFiltro === chave) {
-    estado.funcaoFiltro = null;
-    estado.filtroTipo   = null;
+    estado.funcaoFiltro = null; estado.filtroTipo = null;
   } else {
-    estado.funcaoFiltro = chave;
-    estado.filtroTipo   = tipo;
+    estado.funcaoFiltro = chave; estado.filtroTipo = tipo;
   }
   document.querySelectorAll('.funcao-item').forEach(function(el) {
     el.classList.toggle('ativo', el.dataset.chave === estado.funcaoFiltro);
@@ -1191,8 +935,35 @@ function filtrarBreakdown(chave, tipo) {
   renderEmpenhos();
 }
 
+function selecionarMunicipio(slug) {
+  var sel = document.getElementById('sel-municipio');
+  if (sel) sel.value = slug;
+  estado.municipio    = slug;
+  estado.funcaoFiltro = null;
+  estado.filtroTipo   = null;
+  estado.buscaTexto   = '';
+  estado.orgaoFiltro  = 'todos';
+  salvarHash();
+  atualizarFiltrosSecundarios();
+}
+
 // ============================================================
-// CAMADA 4 — TABELA DE EMPENHOS (refatorada)
+// ORDENAÇÃO
+// ============================================================
+function ordenarPor(col) {
+  if (estado.sortCol === col) {
+    estado.sortDir = estado.sortDir === 'desc' ? 'asc' : 'desc';
+  } else {
+    estado.sortCol = col;
+    estado.sortDir = 'desc';
+  }
+  renderEmpenhos();
+}
+
+// ============================================================
+// CAMADA 4 — TABELA DE EMPENHOS
+// Liquidado/Pago/Status/Histórico/Elemento/Natureza: colapsados,
+// visíveis ao clicar na linha (row toggle)
 // ============================================================
 function renderEmpenhos() {
   var wrap       = document.getElementById('tabela-wrap');
@@ -1203,13 +974,13 @@ function renderEmpenhos() {
   var filtroTipo = estado.filtroTipo;
   var busca      = (estado.buscaTexto || '').toLowerCase().trim();
 
+  if (!wrap) return;
+
   if (filtroChave) {
     filtroWrap.innerHTML =
-      '<div class="empenhos-filtro-ativo">' +
-        escHtml(filtroChave) +
-        ' <button onclick="filtrarBreakdown(\'' + escHtml(filtroChave).replace(/'/g,"\\'") + '\',\'' + (filtroTipo||estado.viewBreakdown) + '\')">×</button>' +
-      '</div>';
-  } else {
+      '<div class="empenhos-filtro-ativo">' + escHtml(filtroChave) +
+      ' <button onclick="filtrarBreakdown(\'' + escHtml(filtroChave).replace(/'/g,"\\'") + '\',\'' + (filtroTipo||estado.viewBreakdown) + '\')">×</button></div>';
+  } else if (filtroWrap) {
     filtroWrap.innerHTML = '';
   }
 
@@ -1218,11 +989,14 @@ function renderEmpenhos() {
   var anos = exercicio === 'todos' ? ANOS_PADRAO : [parseInt(exercicio)];
   var linhas = [];
   anos.forEach(function(ano) {
-    var arr = empenhos.anos && (empenhos.anos[ano] || empenhos.anos[String(ano)]) || [];
+    var arr = (empenhos.anos && (empenhos.anos[ano] || empenhos.anos[String(ano)])) || [];
     arr.forEach(function(e) { linhas.push(Object.assign({}, e, {ano:ano})); });
   });
 
-  // Filtro por secretaria ou natureza
+  // 1. Filtro de órgão (primário)
+  linhas = filtrarPorOrgao(linhas);
+
+  // 2. Filtro de secretaria / natureza
   if (filtroChave && filtroTipo) {
     linhas = linhas.filter(function(l) {
       if (filtroTipo === 'funcao') return l.funcao === filtroChave;
@@ -1231,92 +1005,119 @@ function renderEmpenhos() {
     });
   }
 
-  // Filtro por busca de texto
+  // 3. Busca textual
   if (busca) {
     linhas = linhas.filter(function(l) {
-      var desc    = (l.descricao || '').toLowerCase();
-      var hist    = (l.historico || '').toLowerCase();
-      var elem    = (l.elemento || '').toLowerCase();
-      var funcao  = (l.funcao || '').toLowerCase();
-      return desc.indexOf(busca) >= 0 || hist.indexOf(busca) >= 0 ||
-             elem.indexOf(busca) >= 0 || funcao.indexOf(busca) >= 0;
+      return (l.descricao||'').toLowerCase().indexOf(busca) >= 0 ||
+             (l.historico||'').toLowerCase().indexOf(busca) >= 0 ||
+             (l.elemento||'').toLowerCase().indexOf(busca) >= 0 ||
+             (l.funcao||'').toLowerCase().indexOf(busca) >= 0 ||
+             (l.natureza||'').toLowerCase().indexOf(busca) >= 0;
     });
   }
 
-  linhas.sort(function(a,b){ return b.empenhado - a.empenhado; });
-  var total = linhas.length;
-  linhas = linhas.slice(0, 100);
+  // Badge de busca
+  var badgeEl = document.getElementById('busca-badge');
+  if (badgeEl) {
+    if (busca && linhas.length > 0) {
+      badgeEl.textContent = linhas.length;
+      badgeEl.style.display = '';
+    } else {
+      badgeEl.style.display = 'none';
+    }
+  }
 
-  if (!linhas.length) {
+  // 4. Ordenação
+  var sc = estado.sortCol, sd = estado.sortDir;
+  linhas.sort(function(a,b) {
+    var va = a[sc], vb = b[sc];
+    if (va == null) va = sd==='desc' ? -Infinity : Infinity;
+    if (vb == null) vb = sd==='desc' ? -Infinity : Infinity;
+    return sd === 'desc' ? (vb > va ? 1 : vb < va ? -1 : 0) : (va > vb ? 1 : va < vb ? -1 : 0);
+  });
+
+  var totalLinhas = linhas.length;
+  var totalEmp    = linhas.reduce(function(s,l){ return s+(l.empenhado||0); }, 0);
+  var slice       = linhas.slice(0, 100);
+
+  if (!slice.length) {
     wrap.innerHTML = '<div class="tabela-wrap">' + vazio('Nenhum empenho encontrado') + '</div>';
     return;
   }
 
-  var statusLabel = { quitado:'Quitado', liquidado:'Liquidado', empenhado:'Empenhado', em_aberto:'Em aberto' };
-  var hoje = new Date();
+  function thSort(col, label, isNum) {
+    var cls = 'sortable' + (isNum?' num':'') + (estado.sortCol===col ? (' sort-'+estado.sortDir) : '');
+    return '<th class="' + cls + '" onclick="ordenarPor(\'' + col + '\')">' + label + '</th>';
+  }
+
+  var statusLabel = {quitado:'Quitado', liquidado:'Liquidado', empenhado:'Empenhado', em_aberto:'Em aberto'};
 
   wrap.innerHTML =
     '<div class="tabela-wrap" style="overflow-x:auto">' +
+    // Barra de info: contagem + total
+    '<div class="empenhos-barra-info">' +
+      '<strong>' + totalLinhas.toLocaleString('pt-BR') + '</strong> empenhos' +
+      ' &nbsp;·&nbsp; Total empenhado: <strong>' + fmtBRL(totalEmp) + '</strong>' +
+      (totalLinhas > 100 ? ' &nbsp;·&nbsp; Exibindo os 100 maiores' : '') +
+    '</div>' +
     '<table>' +
     '<thead><tr>' +
-      '<th>Nº Empenho</th>' +
-      '<th>Data</th>' +
+      thSort('nr_empenho', 'Nº Empenho', false) +
+      thSort('dt_empenho', 'Data', false) +
       '<th>Secretaria</th>' +
+      '<th>Natureza</th>' +
       '<th>Fornecedor</th>' +
-      '<th class="num">Empenhado</th>' +
-      '<th class="num">Liquidado</th>' +
-      '<th class="num">Pago</th>' +
-      '<th>Status</th>' +
+      thSort('empenhado', 'Empenhado', true) +
     '</tr></thead>' +
-    '<tbody id="tbody-empenhos">' +
-    linhas.map(function(e, idx) {
+    '<tbody>' +
+    slice.map(function(e, idx) {
       var dias = e.dias_desde_empenho;
       var alertaPrazo = '';
-      if (dias && dias > PRAZO_ALERTA_DIAS && (e.status === 'empenhado' || e.status === 'liquidado')) {
+      if (dias && dias > PRAZO_ALERTA_DIAS && (e.status==='empenhado'||e.status==='liquidado')) {
         alertaPrazo = '<span class="badge-prazo" title="' + dias + ' dias sem pagamento">' + Math.round(dias/30) + 'm</span>';
       }
-      var temHistorico = e.historico && e.historico.trim().length > 0;
-      var rowClick = temHistorico ? ' onclick="toggleHistorico(' + idx + ')" style="cursor:pointer"' : '';
 
-      var row = '<tr id="row-' + idx + '"' + rowClick + ' title="' + (temHistorico ? 'Clique para ver o histórico do empenho' : escHtml(e.descricao||'')) + '">' +
+      // Linha principal — só mostra: nº, data, secretaria, natureza, fornecedor, empenhado
+      var rowPrincipal = '<tr class="linha-principal" id="lp-' + idx + '" onclick="toggleDetalhe(' + idx + ')">' +
         '<td style="font-weight:600;white-space:nowrap">' + escHtml(e.nr_empenho||'—') + '</td>' +
         '<td style="white-space:nowrap;color:var(--cinza-medio)">' + formatarData(e.dt_empenho) + '</td>' +
-        '<td style="max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + escHtml(e.funcao||'') + '">' + escHtml(e.funcao||'—') + '</td>' +
-        '<td class="td-descricao" title="' + escHtml(e.descricao||'') + '">' + escHtml(e.descricao||'—') + (temHistorico ? ' <span style="color:var(--cinza-medio);font-size:10px">▼</span>' : '') + '</td>' +
-        '<td class="num emp-val">' + fmtBRL(e.empenhado) + '</td>' +
-        '<td class="num liq-val">' + fmtBRL(e.liquidado) + '</td>' +
-        '<td class="num pago-val">' + fmtBRL(e.pago) + '</td>' +
-        '<td><span class="badge-status s-' + e.status + '">' + (statusLabel[e.status]||e.status) + '</span>' + alertaPrazo + '</td>' +
+        '<td style="max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + escHtml(e.funcao||'') + '">' + escHtml(e.funcao||'—') + '</td>' +
+        '<td>' + chipNatureza(e.natureza) + '</td>' +
+        '<td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + escHtml(e.descricao||'') + '">' + escHtml(e.descricao||'—') + '</td>' +
+        '<td class="num emp-val">' + fmtBRL(e.empenhado) + ' <span class="chevron">▼</span></td>' +
       '</tr>';
 
-      // Linha expandível com histórico
-      if (temHistorico) {
-        row += '<tr id="hist-' + idx + '" style="display:none">' +
-          '<td colspan="8" class="td-historico visivel">' +
-            '<strong>Histórico:</strong> ' + escHtml(e.historico) +
-            (e.elemento ? ' &nbsp;·&nbsp; <strong>Elemento:</strong> ' + escHtml(e.elemento) : '') +
-            (e.natureza  ? ' &nbsp;·&nbsp; <strong>Natureza:</strong> ' + escHtml(e.natureza)  : '') +
-          '</td>' +
-        '</tr>';
-      }
-      return row;
+      // Linha de detalhe (expandida ao clicar)
+      var elemStr = e.elemento ? '<div class="td-detalhe-item"><div class="td-detalhe-label">Elemento</div><div class="td-detalhe-valor">' + escHtml(e.elemento) + '</div></div>' : '';
+      var histStr = e.historico ? '<div class="td-detalhe-item" style="grid-column:1/-1"><div class="td-detalhe-label">Histórico</div><div class="td-detalhe-valor">' + escHtml(e.historico) + '</div></div>' : '';
+      var orgaoStr = e.orgao ? '<div class="td-detalhe-item"><div class="td-detalhe-label">Órgão</div><div class="td-detalhe-valor">' + escHtml(e.orgao) + '</div></div>' : '';
+
+      var rowDetalhe = '<tr id="ld-' + idx + '" style="display:none">' +
+        '<td colspan="6" class="td-detalhe">' +
+          '<div class="td-detalhe-grid">' +
+            '<div class="td-detalhe-item"><div class="td-detalhe-label">Liquidado</div><div class="td-detalhe-valor liq-val">' + fmtBRL(e.liquidado) + ' (' + (e.pct_liquidado||0) + '%)</div></div>' +
+            '<div class="td-detalhe-item"><div class="td-detalhe-label">Pago</div><div class="td-detalhe-valor pago-val">' + fmtBRL(e.pago) + ' (' + (e.pct_pago||0) + '%)</div></div>' +
+            '<div class="td-detalhe-item"><div class="td-detalhe-label">Status</div><div class="td-detalhe-valor"><span class="badge-status s-' + e.status + '">' + (statusLabel[e.status]||e.status) + '</span>' + alertaPrazo + '</div></div>' +
+            orgaoStr +
+            elemStr +
+            histStr +
+          '</div>' +
+        '</td>' +
+      '</tr>';
+
+      return rowPrincipal + rowDetalhe;
     }).join('') +
-    '</tbody>' +
-    '</table>' +
-    (total > 100 ?
-      '<div style="padding:10px 16px;font-size:11px;color:var(--cinza-medio);border-top:1px solid var(--cinza-claro)">' +
-        'Exibindo 100 de ' + total + ' empenhos. Use a busca ou filtre por secretaria para refinar.' +
-      '</div>' : '') +
+    '</tbody></table>' +
     '</div>';
 }
 
-function toggleHistorico(idx) {
-  var hist = document.getElementById('hist-' + idx);
-  var row  = document.getElementById('row-' + idx);
-  if (!hist) return;
-  var vis = hist.style.display !== 'none';
-  hist.style.display = vis ? 'none' : '';
-  if (row) row.classList.toggle('linha-expandida', !vis);
+function toggleDetalhe(idx) {
+  var lp = document.getElementById('lp-' + idx);
+  var ld = document.getElementById('ld-' + idx);
+  if (!ld) return;
+  var aberto = ld.style.display !== 'none';
+  ld.style.display = aberto ? 'none' : '';
+  if (lp) lp.classList.toggle('aberto', !aberto);
 }
 
 // ============================================================
@@ -1330,9 +1131,6 @@ function renderErro(msg) {
     '<div class="estado-vazio"><div class="icone">⚠️</div><p>' + msg + '</p></div>';
 }
 
-// ============================================================
-// START
-// ============================================================
 init();
 </script>
 </body>
